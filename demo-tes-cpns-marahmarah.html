@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GALAK.AI — Tutor CPNS 2026 Bersuara</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f4efe6;
+      --paper-dark: #e8e0d2;
+      --card: #fffdf9;
+      --ink: #141413;
+      --muted: #5e5a52;
+      --red: #d92b2b;
+      --red-soft: #ffe3e3;
+      --yellow: #ffe600;
+      --green: #0f8a4b;
+      --green-soft: #dcfce9;
+      --blue: #1649ff;
+      --border: 2.5px solid var(--ink);
+      --shadow: 5px 5px 0px var(--ink);
+      --shadow-sm: 3px 3px 0px var(--ink);
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(20, 20, 19, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    /* Top Bureaucratic Ticker */
+    .ticker {
+      background: var(--ink);
+      color: var(--yellow);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 7px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: var(--border);
+      text-transform: uppercase;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ticker-badge {
+      background: var(--red);
+      color: #fff;
+      padding: 2px 7px;
+      font-weight: 800;
+    }
+
+    /* Header */
+    .topbar {
+      max-width: 1180px;
+      margin: 18px auto 0;
+      padding: 0 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 20px;
+      padding: 6px 12px;
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      transform: rotate(-2deg);
+    }
+
+    .brand-title h1 {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 3vw, 26px);
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .brand-title p {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Tactile Buttons */
+    .btn {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      background: var(--card);
+      color: var(--ink);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--yellow);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-red:hover {
+      background: #b91c1c;
+      color: #fff;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-green:hover {
+      background: #0b6e3b;
+      color: #fff;
+    }
+
+    .btn-ink {
+      background: var(--ink);
+      color: var(--yellow);
+    }
+    .btn-ink:hover {
+      background: #2b2b28;
+    }
+
+    .btn.recording {
+      background: var(--red);
+      color: #fff;
+      animation: pulse-ring 1s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(217, 43, 43, 0.7), 3px 3px 0 var(--ink); }
+      70% { box-shadow: 0 0 0 10px rgba(217, 43, 43, 0), 3px 3px 0 var(--ink); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 43, 43, 0), 3px 3px 0 var(--ink); }
+    }
+
+    /* Main Layout: Asymmetric 2-Column Exam Desk */
+    .workspace {
+      max-width: 1180px;
+      margin: 20px auto 0;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Exam Sheet Panel */
+    .exam-sheet {
+      background: var(--card);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sheet-header {
+      background: var(--paper-dark);
+      border-bottom: var(--border);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .meta-tags {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border: 2px solid var(--ink);
+      background: #fff;
+    }
+
+    .tag-cat {
+      background: var(--yellow);
+    }
+
+    .timer-box {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13px;
+      background: var(--ink);
+      color: #fff;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-box.urgent {
+      background: var(--red);
+    }
+
+    .sheet-body {
+      padding: 22px 20px;
+      position: relative;
+    }
+
+    /* Rubber Stamp Overlay */
+    .stamp {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 20px;
+      padding: 6px 14px;
+      border: 4px solid currentColor;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(2.2) rotate(-14deg);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 5;
+      background: rgba(255, 253, 249, 0.88);
+    }
+
+    .stamp.show {
+      opacity: 0.95;
+      transform: scale(1) rotate(-8deg);
+    }
+
+    .stamp.wrong { color: var(--red); }
+    .stamp.right { color: var(--green); }
+
+    .question-text {
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      margin-bottom: 18px;
+      padding-right: 16px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 13px 14px;
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--yellow);
+      transform: translate(-1px, -1px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13px;
+      min-width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected-wrong {
+      background: var(--red-soft);
+      border-color: var(--red);
+    }
+    .option-btn.selected-wrong .opt-letter {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    .option-btn.correct-ans {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+    .option-btn.correct-ans .opt-letter {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .sheet-footer {
+      border-top: var(--border);
+      padding: 14px 20px;
+      background: var(--paper-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .progress-mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Tutor Voice Booth */
+    .tutor-booth {
+      background: var(--card);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .booth-header {
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tutor-id {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      background: #22c55e;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .live-dot.speaking {
+      background: var(--yellow);
+      animation: blink 0.45s infinite alternate;
+    }
+
+    @keyframes blink {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    /* Persona Switcher */
+    .persona-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: var(--border);
+    }
+
+    .persona-tab {
+      padding: 10px 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      border: none;
+      background: var(--paper-dark);
+      color: var(--ink);
+      cursor: pointer;
+      border-right: var(--border);
+      transition: background 0.12s ease;
+    }
+
+    .persona-tab:last-child {
+      border-right: none;
+    }
+
+    .persona-tab.active-galak {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .persona-tab.active-bayi {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    /* Avatar Stage + Visualizer */
+    .avatar-stage {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: #fff;
+      border-bottom: var(--border);
+    }
+
+    .avatar-frame {
+      width: 82px;
+      height: 82px;
+      border: var(--border);
+      background: var(--yellow);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      transition: background 0.2s ease;
+    }
+
+    .avatar-frame.angry { background: #ff5252; }
+    .avatar-frame.proud { background: #6ee7b7; }
+    .avatar-frame.baby { background: #bae6fd; }
+
+    .avatar-status {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .avatar-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 16px;
+      line-height: 1.1;
+    }
+
+    .avatar-mood {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .wave-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 22px;
+      margin-top: 8px;
+    }
+
+    .wave-bar {
+      width: 5px;
+      height: 4px;
+      background: var(--ink);
+      transition: height 0.08s ease;
+    }
+
+    .wave-bars.active .wave-bar {
+      animation: eq 0.45s ease-in-out infinite alternate;
+    }
+    .wave-bars.active .wave-bar:nth-child(2) { animation-delay: 0.08s; }
+    .wave-bars.active .wave-bar:nth-child(3) { animation-delay: 0.18s; }
+    .wave-bars.active .wave-bar:nth-child(4) { animation-delay: 0.04s; }
+    .wave-bars.active .wave-bar:nth-child(5) { animation-delay: 0.22s; }
+    .wave-bars.active .wave-bar:nth-child(6) { animation-delay: 0.12s; }
+    .wave-bars.active .wave-bar:nth-child(7) { animation-delay: 0.28s; }
+    .wave-bars.active .wave-bar:nth-child(8) { animation-delay: 0.15s; }
+
+    @keyframes eq {
+      from { height: 4px; }
+      to { height: 22px; }
+    }
+
+    /* Chat Transcript */
+    .chat-log {
+      padding: 14px 16px;
+      height: 250px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--paper);
+    }
+
+    .msg {
+      padding: 10px 12px;
+      border: 2px solid var(--ink);
+      font-size: 13.5px;
+      line-height: 1.45;
+      max-width: 92%;
+      position: relative;
+    }
+
+    .msg.tutor {
+      background: #fff;
+      align-self: flex-start;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .msg.tutor.roast {
+      border-left: 6px solid var(--red);
+    }
+
+    .msg.tutor.baby {
+      border-left: 6px solid var(--blue);
+      background: #f0f9ff;
+    }
+
+    .msg.user {
+      background: var(--yellow);
+      align-self: flex-end;
+      font-weight: 700;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .msg-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .replay-btn {
+      background: var(--paper-dark);
+      border: 1.5px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      cursor: pointer;
+    }
+    .replay-btn:hover { background: var(--yellow); }
+
+    /* Quick Prompt Chips & Voice Input */
+    .quick-chips {
+      padding: 8px 14px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-top: var(--border);
+      background: var(--paper-dark);
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #fff;
+      border: 2px solid var(--ink);
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--yellow); }
+
+    .input-dock {
+      padding: 10px 12px;
+      border-top: var(--border);
+      background: #fff;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 2px solid var(--ink);
+      padding: 9px 10px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--paper);
+      outline: none;
+    }
+
+    .chat-input:focus {
+      background: #fff;
+    }
+
+    /* Telemetry Bar */
+    .telemetry {
+      max-width: 1180px;
+      margin: 18px auto 0;
+      padding: 0 18px;
+    }
+
+    .telemetry-strip {
+      background: var(--ink);
+      color: #fff;
+      border: var(--border);
+      padding: 10px 16px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .telemetry-strip span strong {
+      color: var(--yellow);
+    }
+
+    /* Modals / Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 19, 0.72);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--ink);
+      max-width: 480px;
+      width: 100%;
+      padding: 22px;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .field-group {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .field-group input, .field-group select {
+      border: 2px solid var(--ink);
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--paper);
+    }
+
+    .qris-box {
+      margin: 14px 0;
+      padding: 14px;
+      border: 2px dashed var(--ink);
+      background: var(--paper);
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .qris-fake {
+      width: 88px;
+      height: 88px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      padding: 6px;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+    }
+    .qris-fake div { background: var(--ink); }
+    .qris-fake div:nth-child(2n) { background: transparent; }
+    .qris-fake div:nth-child(3n) { background: var(--ink); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bureaucratic Banner -->
+  <div class="ticker">
+    <div><span class="ticker-badge">CPNS 2026 LIVE</span> SKD CAT PREP — JAN/MAR 2027</div>
+    <div id="engine-status">ENGINE: WEB SPEECH ID-ID (BUAT DEMO DOANG YA)</div>
+  </div>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">GALAK.AI</div>
+      <div class="brand-title">
+        <h1>Tryout CPNS × Voice Roasting</h1>
+        <p>Kisi-kisi PANRB + RAG JDIH + Mode Bahasa Bayi</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn" id="btn-mute">🔊 Suara: ON</button>
+      <button class="btn btn-ink" id="btn-config">⚙️ API & Voice Lab</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- Left: Official CAT Exam Sheet -->
+    <section class="exam-sheet">
+      <div class="sheet-header">
+        <div class="meta-tags">
+          <span class="tag tag-cat" id="q-category">TWK • UU ASN 2023</span>
+          <span class="tag" id="q-code">KODE: BKN-2026-01</span>
+        </div>
+        <div class="timer-box" id="timer-box">⏱️ <span id="timer-val">01:30</span></div>
+      </div>
+
+      <div class="sheet-body">
+        <div class="stamp" id="stamp">SALAH TOTAL!</div>
+
+        <p class="question-text" id="q-text">Memuat soal...</p>
+
+        <div class="options-list" id="options-list"></div>
+      </div>
+
+      <div class="sheet-footer">
+        <div class="progress-mono" id="progress-text">SOAL 1 / 3 • SKOR: 0 • FREE QUOTA: 3</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="btn-read-q">🔈 Bacain Soal</button>
+          <button class="btn btn-green" id="btn-next" style="display:none;">Soal Berikutnya →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Interactive Voice Tutor Booth -->
+    <aside class="tutor-booth">
+      <div class="booth-header">
+        <div class="tutor-id">
+          <span class="live-dot" id="live-dot"></span>
+          <span>VOICE TUTOR BOOTH</span>
+        </div>
+        <span style="font-family:var(--font-mono); font-size:11px; color:var(--yellow);" id="voice-label">id-ID Tutor</span>
+      </div>
+
+      <div class="persona-bar">
+        <button class="persona-tab active-galak" id="tab-galak">🤬 Mode Galak (Roast)</button>
+        <button class="persona-tab" id="tab-bayi">🍼 Mode Bahasa Bayi</button>
+      </div>
+
+      <div class="avatar-stage">
+        <div class="avatar-frame" id="avatar-frame">
+          <!-- Custom Expressive SVG Tutor (Lip-Sync + Dynamic Brow) -->
+          <svg viewBox="0 0 100 100" width="76" height="76" id="tutor-svg">
+            <!-- Hair -->
+            <path d="M20 48 C18 20, 82 20, 80 48 L84 78 L16 78 Z" fill="#141413"/>
+            <!-- Face -->
+            <circle cx="50" cy="52" r="24" fill="#FCD5B5" stroke="#141413" stroke-width="3"/>
+            <!-- Glasses -->
+            <rect x="31" y="44" width="16" height="11" rx="2" fill="#fff" fill-opacity="0.65" stroke="#141413" stroke-width="2.5"/>
+            <rect x="53" y="44" width="16" height="11" rx="2" fill="#fff" fill-opacity="0.65" stroke="#141413" stroke-width="2.5"/>
+            <line x1="47" y1="49" x2="53" y2="49" stroke="#141413" stroke-width="2.5"/>
+            <!-- Eyes -->
+            <circle cx="39" cy="49.5" r="2.4" fill="#141413"/>
+            <circle cx="61" cy="49.5" r="2.4" fill="#141413"/>
+            <!-- Eyebrows (Animated by JS) -->
+            <line id="brow-l" x1="32" y1="40" x2="46" y2="42" stroke="#141413" stroke-width="3" stroke-linecap="round"/>
+            <line id="brow-r" x1="68" y1="40" x2="54" y2="42" stroke="#141413" stroke-width="3" stroke-linecap="round"/>
+            <!-- Mouth (Animated by JS when speaking) -->
+            <path id="mouth" d="M41 64 Q50 64 59 64" fill="none" stroke="#141413" stroke-width="3" stroke-linecap="round"/>
+            <!-- ASN Collar -->
+            <path d="M26 95 L34 76 L66 76 L74 95 Z" fill="#8B6F47" stroke="#141413" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <div class="avatar-status">
+          <div class="avatar-name" id="avatar-name">Kak Maya (ASN Garis Keras)</div>
+          <div class="avatar-mood" id="avatar-mood">Nungguin jawaban lu. Jangan ngasal ya!</div>
+          <div class="wave-bars" id="wave-bars">
+            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-log" id="chat-log"></div>
+
+      <div class="quick-chips">
+        <button class="chip" data-q="Jelasin ulang dong pake bahasa bayi!">🍼 Jelasin bahasa bayi</button>
+        <button class="chip" data-q="Dasar hukumnya pasal berapa sih Kak?">📜 Pasal berapa?</button>
+        <button class="chip" data-q="Marahin aku biar semangat belajar!">🔥 Marahin aku!</button>
+      </div>
+
+      <div class="input-dock">
+        <button class="btn btn-red" id="btn-mic" title="Tanya pakai suara (Browser Mic)">🎙️ Mic</button>
+        <input type="text" class="chat-input" id="chat-input" placeholder="Tanya Kak Maya atau pencet Mic..." />
+        <button class="btn btn-ink" id="btn-send">Kirim</button>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Live Unit Economics Telemetry -->
+  <div class="telemetry">
+    <div class="telemetry-strip">
+      <span>RAG SOURCE: <strong>UU ASN 20/2023 • UUD 45 • KISI-KISI PANRB</strong></span>
+      <span>EST. API COST SESI INI: <strong id="cost-meter">Rp 0 (Browser TTS / Cached)</strong></span>
+      <span>Plan: <strong id="paywall-status">FREE TRIAL (3 SOAL)</strong></span>
+    </div>
+  </div>
+
+  <!-- Config Modal (BYOK Live AI + ElevenLabs) -->
+  <div class="modal-backdrop" id="modal-config">
+    <div class="modal-card">
+      <h2 class="modal-title">⚙️ API & Voice Lab (Opsional)</h2>
+      <p style="font-size:13px; color:var(--muted);">
+        Tanpa API key, prototype ini otomatis pakai <strong>Web Speech id-ID + Script Roasting Terkurasi</strong>. Masukin key di bawah kalau mau demo <strong>Live LLM + Neural TTS</strong> langsung ke Dewiyulia! (Key cuma disimpan di memory browser).
+      </p>
+
+      <div class="field-group">
+        <label>LLM Provider</label>
+        <select id="cfg-llm-provider">
+          <option value="offline">Offline Curated + Web Speech (Gratis / Instant)</option>
+          <option value="gemini">Google Gemini API (gemini-2.5-flash / 3.x)</option>
+          <option value="openai">OpenAI API (gpt-4o-mini)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label>LLM API Key (Gemini / OpenAI)</label>
+        <input type="password" id="cfg-llm-key" placeholder="AIza... atau sk-..." />
+      </div>
+
+      <div class="field-group">
+        <label>ElevenLabs API Key (Opsional: Suara v4 Turbo Ultra-Realistis)</label>
+        <input type="password" id="cfg-el-key" placeholder="sk_... (kosongkan = pakai Browser Voice id-ID)" />
+      </div>
+
+      <div class="field-group">
+        <label>ElevenLabs Voice ID (Default: Rachel / Multilingual)</label>
+        <input type="text" id="cfg-el-voice" value="21m00Tcm4TlvDq8ikWAM" />
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:18px; justify-content:flex-end;">
+        <button class="btn" id="btn-test-voice">🔊 Tes Suara</button>
+        <button class="btn btn-green" id="btn-save-cfg">Simpan & Aktifkan</button>
+        <button class="btn" id="btn-close-cfg">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Soft Paywall Modal -->
+  <div class="modal-backdrop" id="modal-paywall">
+    <div class="modal-card">
+      <div class="tag tag-cat" style="display:inline-block; margin-bottom:8px;">KUOTA GRATIS HABIS!</div>
+      <h2 class="modal-title">Dih, Mau Lulus PNS Kok Gratisan Mulu? 😤</h2>
+      <p style="font-size:13.5px; margin-top:6px;">
+        3 soal pemanasan kelar! Upgrade ke <strong>Paket Pejuang NIP 2026</strong> buat buka 1.500+ soal CAT terupdate, Voice Roasting tanpa batas, & Tanya Bahasa Bayi 24 jam.
+      </p>
+
+      <div class="qris-box">
+        <div class="qris-fake">
+          <div></div><div></div><div></div><div></div>
+          <div></div><div></div><div></div><div></div>
+          <div></div><div></div><div></div><div></div>
+          <div></div><div></div><div></div><div></div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono); font-weight:800; font-size:18px;">Rp 39.000 / bulan</div>
+          <div style="font-size:12px; color:var(--muted);">QRIS Instan (GoPay, OVO, DANA, BCA) • MDR 0%</div>
+          <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--green); margin-top:4px; font-weight:700;">Margin sehat ~56% per user aktif!</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-green" id="btn-pay-sim" style="flex:1; justify-content:center;">✅ Simulasi Bayar QRIS Sukses</button>
+        <button class="btn" id="btn-pay-bypass">Dev Bypass (Ulang Demo)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==============================
+    // 1. CURATED CPNS 2026 DATA + RAG CONTEXT
+    // ==============================
+    const QUESTIONS = [
+      {
+        id: 1,
+        code: "TWK-ASN-2026-01",
+        category: "TWK • UU ASN 20/2023",
+        ragSource: "UU No. 20 Tahun 2023 tentang ASN Pasal 2 & Pasal 10: Pegawai ASN terdiri atas PNS dan PPPK yang menerapkan nilai dasar BerAKHLAK (Berorientasi Pelayanan, Akuntabel, Kompeten, Harmonis, Loyal, Adaptif, Kolaboratif).",
+        text: "Berdasarkan UU No. 20 Tahun 2023 tentang ASN, salah satu nilai dasar ASN 'BerAKHLAK' adalah memegang teguh ideologi Pancasila, UUD 1945, serta menjaga nama baik sesama ASN, Pimpinan, Instansi, dan Negara. Nilai dasar yang dimaksud adalah...",
+        type: "SINGLE",
+        correctIndex: 3,
+        options: [
+          "Akuntabel",
+          "Harmonis",
+          "Kompeten",
+          "Loyal",
+          "Adaptif"
+        ],
+        galakWrong: "OTAK KENCUR! Soal UU ASN semudah ini masih kepleset?! Yang nanya soal jaga nama baik negara dan pimpinan itu jelas LOYAL! Masa akuntabel atau harmonis sih?",
+        galakRight: "Nah gitu dong, otak dipake! Loyal artinya berdedikasi dan mengutamakan kepentingan Bangsa dan Negara. Jangan jumawa dulu, masih ada TIU di depan!",
+        bayiWrong: "Sini sini peluk dulu biar nggak sedih. Jadi gini adek manis, kata kuncinya 'setia dan jaga nama baik'. Itu kayak adek sayang banget sama mama dan nggak pernah ngejelekin keluarga di depan tetangga. Namanya Loyal ya!",
+        bayiRight: "Pinteeer banget anak mama! Iya bener Loyal, artinya setia banget sama Pancasila dan nggak bocorin rahasia negara."
+      },
+      {
+        id: 2,
+        code: "TIU-LOG-2026-08",
+        category: "TIU • SILOGISME",
+        ragSource: "Logika Silogisme Kategorik & Modus Ponens: Semua A adalah B. Sebagian B adalah C. Tidak ada kesimpulan pasti antara A dan C kecuali irisan langsung.",
+        text: "Semua calon ASN wajib mengikuti tes SKD CAT. Sebagian peserta tes SKD CAT berasal dari jalur Cumlaude. Kesimpulan yang paling tepat adalah...",
+        type: "SINGLE",
+        correctIndex: 2,
+        options: [
+          "Semua calon ASN berasal dari jalur Cumlaude.",
+          "Sebagian peserta jalur Cumlaude tidak mengikuti tes SKD CAT.",
+          "Ada calon ASN yang bukan merupakan peserta jalur Cumlaude, atau mungkin sebagian calon ASN dari jalur Cumlaude.",
+          "Semua peserta tes SKD CAT bukan dari jalur Cumlaude.",
+          "Tidak ada calon ASN yang berasal dari jalur Cumlaude."
+        ],
+        galakWrong: "HEH! Silogisme dasar aja nyungsep! Baca pelan-pelan: SEMUA calon ASN ikut SKD. SEBAGIAN peserta SKD itu Cumlaude. Jadi nggak mungkin semua atau tidak ada dong! Yang bener C, hati-hati jebakan kuantor BKN!",
+        galakRight: "Cakep! Logika lu masih nyambung ternyata. Jebakan BKN di silogisme tuh suka nyampur kata 'semua' sama 'sebagian', untung nggak ketipu!",
+        bayiWrong: "Pelan-pelan ya sayang. Bayangin semua anak TK wajib makan biskuit. Nah, sebagian yang makan biskuit itu pakai baju kuning. Berarti bisa aja ada anak TK yang nggak pakai baju kuning, tapi tetep makan biskuit kan? Jawabannya C!",
+        bayiRight: "Horeee! Adek udah jago logika nih, nggak ketipu sama soal muter-muter!"
+      },
+      {
+        id: 3,
+        code: "TKP-PLY-2026-14",
+        category: "TKP • PELAYANAN PUBLIK (BOBOT 1-5)",
+        ragSource: "Kisi-kisi Permenpanrb TKP Pelayanan Publik: Mengutamakan kepentingan masyarakat, responsif, solutif tanpa melanggar SOP/aturan jam kerja secara ilegal.",
+        text: "Anda bertugas di loket pelayanan Dukcapil. Tepat pukul 15.58 (2 menit sebelum loket tutup), datang seorang lansia dari desa terpencil yang belum mengerti cara mengisi formulir online. Sikap Anda adalah...",
+        type: "TKP",
+        scores: [2, 1, 5, 3, 4],
+        bestIndex: 2,
+        options: [
+          "Menyarankan beliau datang lagi besok pagi karena loket sebentar lagi tutup.",
+          "Memberikan link tutorial YouTube agar beliau mempelajarinya di rumah.",
+          "Tetap melayani dengan ramah, membantu mengisikan formulirnya, dan memproses berkasnya hingga selesai sesuai prosedur.",
+          "Meminta satpam membantu menjelaskan formulir sambil Anda membereskan meja.",
+          "Menerima berkas fisiknya saja dan berjanji memprosesnya besok pagi."
+        ],
+        galakWrong: "GA MIKIR! Lansia jauh-jauh dari desa malah lu suruh pulang atau kasih link YouTube?! Itu poinnya jeblok! Di TKP cari yang PALING solutif saat itu juga: bantu isiin dan proses tuntas (Opsi C = 5 poin)!",
+        galakRight: "Mantap! Opsi C dapet skor maksimal 5 poin! Ingat, soal TKP itu bukan nyari yang paling realistis ala PNS males, tapi nyari versi malaikat yang tetep taat SOP!",
+        bayiWrong: "Coba bayangin kakek kita sendiri jauh-jauh jalan kaki eh disuruh pulang gara-gara kurang 2 menit. Kasihan kan? Jadi kita bantu isiin formulirnya sampai selesai dengan senyum. Itu nilainya 5 bintang paling besar!",
+        bayiRight: "Duh baiknya hati kamu! Bener banget, nolongin kakeknya sampai beres itu dapet 5 poin penuh!"
+      }
+    ];
+
+    // ==============================
+    // 2. STATE MANAGEMENT
+    // ==============================
+    const state = {
+      qIndex: 0,
+      score: 0,
+      answeredCount: 0,
+      freeLimit: 3,
+      unlocked: false,
+      persona: "galak", // 'galak' | 'bayi'
+      muted: false,
+      speaking: false,
+      answeredCurrent: false,
+      timerSec: 90,
+      timerHandle: null,
+      estCostIDR: 0,
+      cfg: {
+        provider: "offline",
+        llmKey: "",
+        elKey: "",
+        elVoice: "21m00Tcm4TlvDq8ikWAM"
+      }
+    };
+
+    // DOM refs
+    const el = {
+      qCategory: document.getElementById("q-category"),
+      qCode: document.getElementById("q-code"),
+      qText: document.getElementById("q-text"),
+      optionsList: document.getElementById("options-list"),
+      stamp: document.getElementById("stamp"),
+      btnNext: document.getElementById("btn-next"),
+      btnReadQ: document.getElementById("btn-read-q"),
+      progressText: document.getElementById("progress-text"),
+      timerBox: document.getElementById("timer-box"),
+      timerVal: document.getElementById("timer-val"),
+      tabGalak: document.getElementById("tab-galak"),
+      tabBayi: document.getElementById("tab-bayi"),
+      avatarFrame: document.getElementById("avatar-frame"),
+      avatarName: document.getElementById("avatar-name"),
+      avatarMood: document.getElementById("avatar-mood"),
+      waveBars: document.getElementById("wave-bars"),
+      liveDot: document.getElementById("live-dot"),
+      mouth: document.getElementById("mouth"),
+      browL: document.getElementById("brow-l"),
+      browR: document.getElementById("brow-r"),
+      chatLog: document.getElementById("chat-log"),
+      chatInput: document.getElementById("chat-input"),
+      btnSend: document.getElementById("btn-send"),
+      btnMic: document.getElementById("btn-mic"),
+      btnMute: document.getElementById("btn-mute"),
+      costMeter: document.getElementById("cost-meter"),
+      engineStatus: document.getElementById("engine-status"),
+      paywallStatus: document.getElementById("paywall-status"),
+      modalConfig: document.getElementById("modal-config"),
+      modalPaywall: document.getElementById("modal-paywall")
+    };
+
+    // ==============================
+    // 3. WEB AUDIO SFX ENGINE (NO EXTERNAL FILES NEEDED!)
+    // ==============================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSFX(type) {
+      if (state.muted) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+
+        if (type === "wrong") {
+          // Comic Buzzer + Stamp Thud
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.linearRampToValueAtTime(95, now + 0.35);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        } else if (type === "right") {
+          // Crisp Two-Tone Exam Ding
+          [587.33, 880].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+            gain.gain.setValueAtTime(0.2, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.26);
+          });
+        } else if (type === "click") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(420, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        }
+      } catch (e) {}
+    }
+
+    // ==============================
+    // 4. AVATAR ANIMATION & VOICE ENGINE (BROWSER TTS + ELEVENLABS)
+    // ==============================
+    let mouthTimer = null;
+    let currentAudioObj = null;
+
+    function setAvatarMood(mood) {
+      el.avatarFrame.className = "avatar-frame " + (mood || "");
+      if (mood === "angry") {
+        el.browL.setAttribute("y1", "38"); el.browL.setAttribute("y2", "44");
+        el.browR.setAttribute("y1", "38"); el.browR.setAttribute("y2", "44");
+      } else if (mood === "baby" || mood === "proud") {
+        el.browL.setAttribute("y1", "41"); el.browL.setAttribute("y2", "39");
+        el.browR.setAttribute("y1", "41"); el.browR.setAttribute("y2", "39");
+      } else {
+        el.browL.setAttribute("y1", "40"); el.browL.setAttribute("y2", "41");
+        el.browR.setAttribute("y1", "40"); el.browR.setAttribute("y2", "41");
+      }
+    }
+
+    function startSpeakingAnim() {
+      state.speaking = true;
+      el.waveBars.classList.add("active");
+      el.liveDot.classList.add("speaking");
+      clearInterval(mouthTimer);
+      let open = false;
+      mouthTimer = setInterval(() => {
+        open = !open;
+        el.mouth.setAttribute("d", open ? "M42 62 Q50 71 58 62 Q50 60 42 62" : "M41 64 Q50 65 59 64");
+      }, 130);
+    }
+
+    function stopSpeakingAnim() {
+      state.speaking = false;
+      el.waveBars.classList.remove("active");
+      el.liveDot.classList.remove("speaking");
+      clearInterval(mouthTimer);
+      el.mouth.setAttribute("d", "M41 64 Q50 64 59 64");
+    }
+
+    function stopAllSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (currentAudioObj) {
+        currentAudioObj.pause();
+        currentAudioObj = null;
+      }
+      stopSpeakingAnim();
+    }
+
+    let cachedVoices = [];
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      cachedVoices = window.speechSynthesis.getVoices();
+    }
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    async function speakText(text) {
+      stopAllSpeech();
+      if (state.muted || !text) return;
+
+      // Option 1: Live ElevenLabs TTS if key provided
+      if (state.cfg.elKey.trim()) {
+        try {
+          startSpeakingAnim();
+          const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${state.cfg.elVoice.trim()}/stream`, {
+            method: "POST",
+            headers: {
+              "xi-api-key": state.cfg.elKey.trim(),
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              text,
+              model_id: "eleven_turbo_v2_5",
+              voice_settings: state.persona === "galak"
+                ? { stability: 0.32, similarity_boost: 0.78, style: 0.85 }
+                : { stability: 0.75, similarity_boost: 0.8, style: 0.2 }
+            })
+          });
+          if (!res.ok) throw new Error("ElevenLabs error");
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          currentAudioObj = new Audio(url);
+          currentAudioObj.onended = () => stopSpeakingAnim();
+          currentAudioObj.onerror = () => stopSpeakingAnim();
+          await currentAudioObj.play();
+          addCost(Math.round((text.length / 1000) * 736));
+          return;
+        } catch (err) {
+          console.warn("ElevenLabs fallback to browser voice:", err);
+          stopSpeakingAnim();
+        }
+      }
+
+      // Option 2: Instant Browser Web Speech API (Indonesian tuned)
+      if (!("speechSynthesis" in window)) return;
+      const utt = new SpeechSynthesisUtterance(text);
+      const idVoice = cachedVoices.find(v => v.lang.toLowerCase().includes("id")) || cachedVoices[0];
+      if (idVoice) utt.voice = idVoice;
+      utt.lang = "id-ID";
+
+      if (state.persona === "galak") {
+        utt.rate = 1.15;
+        utt.pitch = 1.18;
+      } else {
+        utt.rate = 0.94;
+        utt.pitch = 1.32;
+      }
+
+      utt.onstart = () => startSpeakingAnim();
+      utt.onend = () => stopSpeakingAnim();
+      utt.onerror = () => stopSpeakingAnim();
+      window.speechSynthesis.speak(utt);
+    }
+
+    function addCost(idr) {
+      state.estCostIDR += idr;
+      el.costMeter.textContent = state.estCostIDR === 0
+        ? "Rp 0 (Browser TTS / Cached)"
+        : `Rp ${state.estCostIDR.toLocaleString("id-ID")} (Live API Aktif)`;
+    }
+
+    // ==============================
+    // 5. CHAT & LIVE LLM ORCHESTRATOR
+    // ==============================
+    function appendChat(role, text, variant = "") {
+      const box = document.createElement("div");
+      box.className = `msg ${role} ${variant}`;
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.innerHTML = `<span>${role === "user" ? "KAMU" : (state.persona === "galak" ? "KAK MAYA [GALAK]" : "KAK MAYA [BAYI]")}</span>`;
+
+      if (role === "tutor") {
+        const rep = document.createElement("button");
+        rep.className = "replay-btn";
+        rep.textContent = "🔊 Putar";
+        rep.onclick = () => speakText(text);
+        meta.appendChild(rep);
+      }
+
+      const body = document.createElement("div");
+      body.textContent = text;
+
+      box.appendChild(meta);
+      box.appendChild(body);
+      el.chatLog.appendChild(box);
+      el.chatLog.scrollTop = el.chatLog.scrollHeight;
+    }
+
+    async function generateTutorReply(userPrompt, contextInfo = "") {
+      const q = QUESTIONS[state.qIndex];
+      const sysPrompt = state.persona === "galak"
+        ? `Kamu adalah Kak Maya, tutor CPNS 2026 Indonesia yang galak, sarkas, lucu, tapi sangat peduli agar muridmu lulus SKD. Pakai bahasa gaul Jakarta/Indonesia yang natural dan singkat (maks 3 kalimat, cocok diucapkan jadi suara). Jangan kasar SARA. Konteks RAG resmi: ${q.ragSource}`
+        : `Kamu adalah Kak Maya Mode Bahasa Bayi. Jelaskan konsep hukum/logika CPNS yang rumit seolah mengajari anak kecil dengan sangat lembut, analogi sehari-hari yang gampang banget, dan nada memanjakan (maks 3 kalimat). Konteks RAG resmi: ${q.ragSource}`;
+
+      const fullUser = `Soal saat ini: "${q.text}". ${contextInfo} Pertanyaan/respons user: "${userPrompt}"`;
+
+      // Live Gemini API
+      if (state.cfg.provider === "gemini" && state.cfg.llmKey.trim()) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.cfg.llmKey.trim()}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: sysPrompt }] },
+              contents: [{ parts: [{ text: fullUser }] }]
+            })
+          });
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (reply) {
+            addCost(12);
+            return reply.replace(/[*_#]/g, "");
+          }
+        } catch (e) { console.warn(e); }
+      }
+
+      // Live OpenAI API
+      if (state.cfg.provider === "openai" && state.cfg.llmKey.trim()) {
+        try {
+          const res = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${state.cfg.llmKey.trim()}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              model: "gpt-4o-mini",
+              messages: [
+                { role: "system", content: sysPrompt },
+                { role: "user", content: fullUser }
+              ],
+              max_tokens: 180
+            })
+          });
+          const data = await res.json();
+          const reply = data?.choices?.[0]?.message?.content;
+          if (reply) {
+            addCost(15);
+            return reply.replace(/[*_#]/g, "");
+          }
+        } catch (e) { console.warn(e); }
+      }
+
+      // Offline Smart Curated Fallback (Zero-config demo!)
+      const lower = userPrompt.toLowerCase();
+      if (lower.includes("bayi")) {
+        return state.persona === "galak"
+          ? "Hadeh manja banget sih minta bahasa bayi! Nih dengerin ya: " + q.bayiWrong
+          : q.bayiWrong;
+      }
+      if (lower.includes("pasal") || lower.includes("hukum") || lower.includes("sumber")) {
+        return state.persona === "galak"
+          ? `Nih catet di jidat ya! Sumber resminya dari ${q.ragSource}`
+          : `Pelan-pelan ya adek manis, aturan resminya diambil dari ${q.ragSource}`;
+      }
+      if (lower.includes("marah") || lower.includes("semangat")) {
+        return "BANGUN BEBEK! Saingan CPNS 2026 lu ada ratusan ribu orang, kalau segini aja masih males mikir, MAU JADI APA?!";
+      }
+      return state.persona === "galak"
+        ? `Intinya di soal ${q.code} ini fokus ke kata kunci utamanya! ${q.ragSource}`
+        : `Nggak usah bingung ya sayang, kuncinya ada di sini: ${q.bayiRight}`;
+    }
+
+    // ==============================
+    // 6. QUIZ ENGINE & TIMER
+    // ==============================
+    function startTimer() {
+      clearInterval(state.timerHandle);
+      state.timerSec = 90;
+      updateTimerUI();
+      state.timerHandle = setInterval(() => {
+        state.timerSec--;
+        updateTimerUI();
+        if (state.timerSec <= 0) {
+          clearInterval(state.timerHandle);
+          if (!state.answeredCurrent) {
+            const msg = "Waktunya habis bestie! Di ujian CAT BKN beneran, soal ini udah hangus tuh!";
+            appendChat("tutor", msg, "roast");
+            speakText(msg);
+          }
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(state.timerSec / 60)).padStart(2, "0");
+      const s = String(state.timerSec % 60).padStart(2, "0");
+      el.timerVal.textContent = `${m}:${s}`;
+      el.timerBox.classList.toggle("urgent", state.timerSec <= 20);
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.qIndex];
+      state.answeredCurrent = false;
+
+      el.qCategory.textContent = q.category;
+      el.qCode.textContent = `KODE: ${q.code}`;
+      el.qText.textContent = q.text;
+      el.stamp.className = "stamp";
+      el.btnNext.style.display = "none";
+
+      el.optionsList.innerHTML = "";
+      const letters = ["A", "B", "C", "D", "E"];
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${optText}</span>`;
+        btn.onclick = () => handleAnswer(idx);
+        el.optionsList.appendChild(btn);
+      });
+
+      updateProgress();
+      startTimer();
+    }
+
+    function updateProgress() {
+      const rem = state.unlocked ? "UNLIMITED" : Math.max(0, state.freeLimit - state.answeredCount);
+      el.progressText.textContent = `SOAL ${state.qIndex + 1} / ${QUESTIONS.length} • SKOR: ${state.score} • SISA FREE: ${rem}`;
+    }
+
+    async function handleAnswer(idx) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+      state.answeredCount++;
+      clearInterval(state.timerHandle);
+
+      const q = QUESTIONS[state.qIndex];
+      const buttons = el.optionsList.querySelectorAll(".option-btn");
+      buttons.forEach(b => b.disabled = true);
+
+      let isRight = false;
+      let earned = 0;
+
+      if (q.type === "TKP") {
+        earned = q.scores[idx];
+        isRight = idx === q.bestIndex;
+        state.score += earned;
+        buttons[q.bestIndex].classList.add("correct-ans");
+        if (!isRight) buttons[idx].classList.add("selected-wrong");
+      } else {
+        isRight = idx === q.correctIndex;
+        if (isRight) {
+          earned = 5;
+          state.score += 5;
+          buttons[idx].classList.add("correct-ans");
+        } else {
+          buttons[idx].classList.add("selected-wrong");
+          buttons[q.correctIndex].classList.add("correct-ans");
+        }
+      }
+
+      // Stamp & SFX
+      el.stamp.textContent = isRight
+        ? (q.type === "TKP" ? "POIN 5 PENUH!" : "BENAR! LULUS!")
+        : (q.type === "TKP" ? `CUMA ${earned} POIN!` : "SALAH TOTAL!");
+      el.stamp.className = `stamp show ${isRight ? "right" : "wrong"}`;
+      playSFX(isRight ? "right" : "wrong");
+
+      // Avatar mood & Tutor Voice Reply
+      setAvatarMood(isRight ? (state.persona === "bayi" ? "baby" : "proud") : (state.persona === "bayi" ? "baby" : "angry"));
+      el.avatarMood.textContent = isRight ? "Lumayan, jawaban lu tepat!" : "Waduh, siap-siap kena omel!";
+
+      let replyText = "";
+      if (state.cfg.provider !== "offline" && state.cfg.llmKey.trim()) {
+        replyText = await generateTutorReply(
+          `User memilih opsi "${q.options[idx]}". Status: ${isRight ? "BENAR" : "SALAH"}. Jawaban terbaik adalah "${q.options[q.type === "TKP" ? q.bestIndex : q.correctIndex]}". Berikan reaksi suara!`,
+          ""
+        );
+      } else {
+        if (state.persona === "galak") {
+          replyText = isRight ? q.galakRight : q.galakWrong;
+        } else {
+          replyText = isRight ? q.bayiRight : q.bayiWrong;
+        }
+      }
+
+      appendChat("tutor", replyText, state.persona === "galak" ? (isRight ? "" : "roast") : "baby");
+      speakText(replyText);
+
+      el.btnNext.style.display = "inline-flex";
+      updateProgress();
+    }
+
+    // ==============================
+    // 7. INTERACTIONS (PERSONA, CHAT, MIC, PAYWALL, CONFIG)
+    // ==============================
+    function switchPersona(mode) {
+      playSFX("click");
+      state.persona = mode;
+      if (mode === "galak") {
+        el.tabGalak.className = "persona-tab active-galak";
+        el.tabBayi.className = "persona-tab";
+        el.avatarName.textContent = "Kak Maya (ASN Garis Keras)";
+        el.avatarMood.textContent = "Mode Galak aktif. Salah dikit langsung gue roast!";
+        setAvatarMood("angry");
+        const line = "Mode Galak aktif! Jangan harap gue kasih kendor ya, salah jawab langsung gue jewer!";
+        appendChat("tutor", line, "roast");
+        speakText(line);
+      } else {
+        el.tabGalak.className = "persona-tab";
+        el.tabBayi.className = "persona-tab active-bayi";
+        el.avatarName.textContent = "Kak Maya (Mode Bahasa Bayi 🍼)";
+        el.avatarMood.textContent = "Pelan-pelan ya adek manis, pasti ngerti kok~";
+        setAvatarMood("baby");
+        const line = "Halo adek manis, nggak usah takut dimarahin ya. Sekarang kita belajarnya pelan-pelan banget kayak cerita dongeng!";
+        appendChat("tutor", line, "baby");
+        speakText(line);
+      }
+    }
+
+    el.tabGalak.onclick = () => switchPersona("galak");
+    el.tabBayi.onclick = () => switchPersona("bayi");
+
+    el.btnNext.onclick = () => {
+      playSFX("click");
+      if (!state.unlocked && state.answeredCount >= state.freeLimit) {
+        const taunt = "Eits, kuota gratisan udah habis bestie! Bayar dulu tiga puluh sembilan ribu biar aku bimbing sampai dapet NIP!";
+        appendChat("tutor", taunt, "roast");
+        speakText(taunt);
+        el.modalPaywall.classList.add("open");
+        return;
+      }
+      state.qIndex = (state.qIndex + 1) % QUESTIONS.length;
+      renderQuestion();
+    };
+
+    el.btnReadQ.onclick = () => {
+      const q = QUESTIONS[state.qIndex];
+      speakText(q.text);
+    };
+
+    el.btnMute.onclick = () => {
+      state.muted = !state.muted;
+      el.btnMute.textContent = state.muted ? "🔇 Suara: OFF" : "🔊 Suara: ON";
+      if (state.muted) stopAllSpeech();
+    };
+
+    async function sendUserChat(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      el.chatInput.value = "";
+      appendChat("user", clean);
+      const reply = await generateTutorReply(clean);
+      appendChat("tutor", reply, state.persona === "galak" ? "roast" : "baby");
+      speakText(reply);
+    }
+
+    el.btnSend.onclick = () => sendUserChat(el.chatInput.value);
+    el.chatInput.onkeydown = (e) => { if (e.key === "Enter") sendUserChat(el.chatInput.value); };
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.onclick = () => sendUserChat(chip.dataset.q);
+    });
+
+    // Browser Mic Speech Recognition (id-ID)
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognizer = null;
+    if (SpeechRec) {
+      recognizer = new SpeechRec();
+      recognizer.lang = "id-ID";
+      recognizer.interimResults = false;
+      recognizer.onstart = () => {
+        stopAllSpeech();
+        el.btnMic.classList.add("recording");
+        el.btnMic.textContent = "🎙️ Dengerin...";
+      };
+      recognizer.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        sendUserChat(transcript);
+      };
+      recognizer.onerror = () => {
+        el.btnMic.classList.remove("recording");
+        el.btnMic.textContent = "🎙️ Mic";
+      };
+      recognizer.onend = () => {
+        el.btnMic.classList.remove("recording");
+        el.btnMic.textContent = "🎙️ Mic";
+      };
+    }
+
+    el.btnMic.onclick = () => {
+      if (!recognizer) {
+        alert("Browser ini belum dukung Web Speech Mic (coba pakai Chrome/Edge di Android/Desktop, atau ketik langsung di kolom chat).");
+        return;
+      }
+      try { recognizer.start(); } catch (e) {}
+    };
+
+    // Config Modal Handlers
+    document.getElementById("btn-config").onclick = () => el.modalConfig.classList.add("open");
+    document.getElementById("btn-close-cfg").onclick = () => el.modalConfig.classList.remove("open");
+    document.getElementById("btn-test-voice").onclick = () => {
+      state.cfg.elKey = document.getElementById("cfg-el-key").value;
+      state.cfg.elVoice = document.getElementById("cfg-el-voice").value;
+      speakText("Tes satu dua tiga! Siap belajar CPNS 2026 atau mau dimarahin Kak Maya?");
+    };
+    document.getElementById("btn-save-cfg").onclick = () => {
+      state.cfg.provider = document.getElementById("cfg-llm-provider").value;
+      state.cfg.llmKey = document.getElementById("cfg-llm-key").value;
+      state.cfg.elKey = document.getElementById("cfg-el-key").value;
+      state.cfg.elVoice = document.getElementById("cfg-el-voice").value;
+      const liveText = state.cfg.provider === "offline"
+        ? "WEB SPEECH ID-ID (INSTANT DEMO)"
+        : `LIVE ${state.cfg.provider.toUpperCase()} + ${state.cfg.elKey ? "ELEVENLABS" : "BROWSER VOICE"}`;
+      el.engineStatus.textContent = `ENGINE: ${liveText}`;
+      el.modalConfig.classList.remove("open");
+    };
+
+    // Paywall Handlers
+    document.getElementById("btn-pay-sim").onclick = () => {
+      playSFX("right");
+      state.unlocked = true;
+      el.paywallStatus.textContent = "PEJUANG NIP PRO (UNLIMITED)";
+      el.modalPaywall.classList.remove("open");
+      const welcome = "Anjay Sultan QRIS! Akun kamu udah unlimited nih. Ayo gas latihan lagi sampai tembus passing grade!";
+      appendChat("tutor", welcome, "");
+      speakText(welcome);
+      state.qIndex = (state.qIndex + 1) % QUESTIONS.length;
+      renderQuestion();
+    };
+
+    document.getElementById("btn-pay-bypass").onclick = () => {
+      state.answeredCount = 0;
+      state.qIndex = 0;
+      el.modalPaywall.classList.remove("open");
+      renderQuestion();
+    };
+
+    // Boot
+    renderQuestion();
+    appendChat("tutor", "Halo Pejuang NIP 2026! Aku Kak Maya. Pilih jawaban soal di kiri—awas aja kalau salah jawab soal gampang, kuping lu langsung panas! Klik 'Bacain Soal' kalau males baca.", "roast");
+  </script>
+</body>
+</html>
